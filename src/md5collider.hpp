@@ -41,8 +41,8 @@ class md5collider {
 
     void find_collision_hash() {
         while (!is_collision_found()) {
-            std::string guess{};
-            std::string guess_hash(16, '\0');
+            thread_local std::string guess{};
+            thread_local std::string guess_hash(16, '\0');
 
             //std::cout << std::this_thread::get_id() << '\n';
 
@@ -76,7 +76,7 @@ public:
         m_threads{},
         m_target_hash{std::move(target_hash)},
         m_collision_string{},
-        m_guess{},
+        m_guess{" "},
         m_collision_found{false} {}
 
     [[nodiscard]] const std::string& target_hash() const {
