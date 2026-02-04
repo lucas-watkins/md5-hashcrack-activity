@@ -8,6 +8,7 @@
 #include <expected>
 #include <openssl/md5.h>
 #include "md5bruteforce.hpp"
+#include "hashtype.hpp"
 
 struct cli_args : argparse::Args {
     std::optional<std::string>& collision_target = kwarg(
@@ -37,12 +38,12 @@ std::expected<char, std::string> to_hex(const char c) {
     return std::unexpected("Unexpected character in hash");
 }
 
-std::expected<md5bruteforce::hash_t, std::string> parse_to_hash(const std::string& str) {
+std::expected<hash_t, std::string> parse_to_hash(const std::string& str) {
     if (str.size() != 32) {
         return std::unexpected("Hash must contain 32 characters");
     }
 
-    md5bruteforce::hash_t hash{};
+    hash_t hash{};
 
     for (std::size_t i{0}; i < str.size(); i += 2) {
         if (const std::expected top{to_hex(str[i])}) {
@@ -66,7 +67,7 @@ int main(const int argc, const char* argv[]) {
     }
 
     if (args.unhashed_value) {
-        md5bruteforce::hash_t hash{};
+        hash_t hash{};
 
         // Write everything to hash array
         MD5(

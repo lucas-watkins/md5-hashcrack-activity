@@ -9,13 +9,9 @@
 #include <random>
 #include <string>
 #include <openssl/md5.h>
-
+#include "hashtype.hpp"
 
 class md5bruteforce {
-public:
-    using hash_t = std::array<char, MD5_DIGEST_LENGTH>;
-
-private:
     hash_t m_target_hash;
     std::string m_guess;
 
