@@ -20,6 +20,6 @@ FetchContent_makeAvailable(argparse)
 add_executable(collision src/main.cpp)
 
 # Includes and libraries
-target_include_directories(collision PUBLIC OpenSSL::Crypto ${argparse_SOURCE_DIR})
-target_link_libraries(collision PUBLIC OpenSSL::Crypto)
+target_include_directories(collision PUBLIC ${OPENSSL_INCLUDE_DIR} ${argparse_SOURCE_DIR})
+target_link_libraries(collision PUBLIC ${OPENSSL_LIBRARIES})
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
