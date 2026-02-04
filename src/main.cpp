@@ -7,7 +7,7 @@
 #include <bitset>
 #include <expected>
 #include <openssl/md5.h>
-#include "md5collider.hpp"
+#include "md5bruteforce.hpp"
 
 struct cli_args : argparse::Args {
     std::optional<std::string>& collision_target = kwarg(
@@ -37,12 +37,12 @@ std::expected<char, std::string> to_hex(const char c) {
     return std::unexpected("Unexpected character in hash");
 }
 
-std::expected<std::string, std::string> parse_to_hash(const std::string& str) {
+std::expected<md5bruteforce::hash_t, std::string> parse_to_hash(const std::string& str) {
     if (str.size() != 32) {
         return std::unexpected("Hash must contain 32 characters");
     }
 
-    std::string hash(16, '\0');
+    md5bruteforce::hash_t hash{};
 
     for (std::size_t i{0}; i < str.size(); i += 2) {
         if (const std::expected top{to_hex(str[i])}) {
@@ -66,7 +66,7 @@ int main(const int argc, const char* argv[]) {
     }
 
     if (args.unhashed_value) {
-        std::array<char, MD5_DIGEST_LENGTH> hash{};
+        md5bruteforce::hash_t hash{};
 
         // Write everything to hash array
         MD5(
@@ -94,9 +94,9 @@ int main(const int argc, const char* argv[]) {
             return 0;
         }
 
-        md5collider collider{*hash};
+        md5bruteforce bf{*hash};
 
-        std::cout << collider.get_collison_hash() << '\n';
+        std::cout << bf.get_collison_string() << '\n';
     }
 
     return 0;
