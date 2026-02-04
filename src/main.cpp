@@ -1,7 +1,5 @@
 #include <iostream>
 #include <string>
-#include <format>
-#include <print>
 #include <optional>
 #include <array>
 #include <cstring>
@@ -40,31 +38,26 @@ std::expected<char, std::string> to_hex(const char c) {
 }
 
 std::expected<std::string, std::string> parse_to_hash(const std::string& str) {
-    if (str.size() > 32) {
-        return std::unexpected("Excess characters in hash");
+    if (str.size() != 32) {
+        return std::unexpected("Hash must contain 32 characters");
     }
 
     std::string hash(16, '\0');
 
-    for (std::size_t i{0}; i < str.size(); ++i) {
-        std::stringstream ss{};
+    for (std::size_t i{0}; i < str.size(); i += 2) {
+        if (const std::expected top{to_hex(str[i])}) {
+            hash[i / 2] = static_cast<char>(*top << 4 | hash[i / 2]);
+        } else { return std::unexpected{top.error()}; }
 
-        if (str.size() % 2 == 1 && i == 0) {
-            ss << str[i] << '0';
-            hash[i / 2] = static_cast<char>(std::stoul(ss.str(), nullptr, 16));
-            ++i;
-        } else {
-            ss << str[i] << str[i + 1];
-            hash[i / 2] = static_cast<char>(std::stoul(ss.str(), nullptr, 16));
-            ++i;
-        }
+        if (const std::expected bottom{to_hex(str[i + 1])}) {
+            hash[i / 2] = static_cast<char>(*bottom | hash[i / 2]);
+        } else { return std::unexpected{bottom.error()}; }
     }
 
     return hash;
 }
 
 int main(const int argc, const char* argv[]) {
-
     auto args{argparse::parse<cli_args>(argc, argv)};
 
     if (!args.collision_target && !args.unhashed_value) {
@@ -91,13 +84,6 @@ int main(const int argc, const char* argv[]) {
         }
         std::cout.copyfmt(saved_cout);
         std::cout << '\n';
-    }
-
-    if (args.collision_target && args.collision_target->size() > 32) {
-            std::cout << "The hash has the wrong amount of characters ("
-            << args.collision_target->size() << "). Should be less than or equal to 32";
-
-        return 0;
     }
 
     if (args.collision_target) {
